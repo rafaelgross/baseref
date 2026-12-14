@@ -21,13 +21,6 @@ if ($projectId) requireProjectAccess(getDB(), (int) $projectId);
 
 if (!$projectId) jsonResponse(['error' => true, 'message' => 'project_id obrigatório'], 422);
 
-// ── POST: excluir duplicatas permanentemente ─────────────────────────────────
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_GET['action'] ?? '') === 'delete_duplicates') {
-    $stmt = $pdo->prepare("DELETE FROM articles WHERE project_id = ? AND is_duplicate = 1");
-    $stmt->execute([$projectId]);
-    jsonResponse(['success' => true, 'deleted' => $stmt->rowCount()]);
-}
-
 // Verifica projeto
 $stmt = $pdo->prepare("SELECT id, title FROM projects WHERE id = ?");
 $stmt->execute([$projectId]);

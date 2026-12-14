@@ -871,56 +871,6 @@ function openReasonsModal(jsonStr, title) {
   modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
 }
 
-// ── Deletar duplicatas ──────────────────────────────────────────────────────
-function deleteDuplicates() {
-  const count = flowData?.prisma?.identification?.duplicates_removed ?? 0;
-  if (!count) { showToast('Nenhuma duplicata encontrada.', 'info'); return; }
-
-  // Modal de confirmação
-  const modal = document.createElement('div');
-  modal.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;
-    display:flex;align-items:center;justify-content:center;padding:20px`;
-  modal.innerHTML = `
-    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:14px;
-      padding:28px 32px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4)">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
-        <span style="font-size:1.6rem">🗑️</span>
-        <h2 style="margin:0;font-size:1.05rem;font-weight:700">Excluir duplicatas?</h2>
-      </div>
-      <p style="color:var(--text-muted);font-size:.87rem;margin:0 0 22px;line-height:1.55">
-        Isso removerá permanentemente <strong style="color:var(--text)">${count} artigo(s)</strong>
-        marcados como duplicata do projeto. Esta ação não pode ser desfeita.
-      </p>
-      <div style="display:flex;gap:10px;justify-content:flex-end">
-        <button id="dup-cancel" class="btn btn-ghost">Cancelar</button>
-        <button id="dup-confirm" class="btn btn-danger" style="background:#ef4444;color:#fff;border-color:#ef4444">
-          <i class="fa fa-trash"></i> Excluir ${count} duplicata(s)
-        </button>
-      </div>
-    </div>`;
-  document.body.appendChild(modal);
-
-  modal.querySelector('#dup-cancel').onclick  = () => modal.remove();
-  modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
-
-  modal.querySelector('#dup-confirm').onclick = async () => {
-    const btn = modal.querySelector('#dup-confirm');
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Excluindo...';
-    try {
-      const r = await fetch(`api/prisma-flow.php?action=delete_duplicates&project_id=${PF_PROJECT_ID}`, { method: 'POST' });
-      const d = await r.json();
-      if (d.error) throw new Error(d.message);
-      showToast(`${d.deleted ?? count} duplicata(s) excluída(s) com sucesso.`, 'success');
-      modal.remove();
-      loadFlow(); // recarrega diagrama
-    } catch(e) {
-      showToast('Erro: ' + e.message, 'error');
-      modal.remove();
-    }
-  };
-}
-
 // Re-render when language changes (triggered by header lang switcher)
 document.addEventListener('prismaLangChanged', async () => {
   applyPFLang();
