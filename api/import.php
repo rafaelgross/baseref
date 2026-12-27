@@ -54,6 +54,13 @@ case 'DELETE':
     $sourceId = isset($_GET['source_id']) ? (int) $_GET['source_id'] : null;
     if (!$sourceId) jsonResponse(['error' => true, 'message' => 'source_id obrigatório'], 422);
 
+    // Only users with access to the source's project
+    $stmt = $pdo->prepare("SELECT project_id FROM search_sources WHERE id = ?");
+    $stmt->execute([$sourceId]);
+    $projectId = (int) $stmt->fetchColumn();
+    if (!$projectId) jsonResponse(['error' => true, 'message' => 'Fonte não encontrada'], 404);
+    requireProjectAccess($pdo, $projectId);
+
     // Delete linked articles first, then the source
     $pdo->prepare("DELETE FROM articles WHERE source_id = ?")->execute([$sourceId]);
     $pdo->prepare("DELETE FROM search_sources WHERE id = ?")->execute([$sourceId]);

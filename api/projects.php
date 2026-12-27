@@ -56,6 +56,7 @@ if ($action === 'checklist') {
     if ($method === 'GET') {
         $projId = $id ?? (int)($_GET['project_id'] ?? 0);
         if (!$projId) jsonResponse(['error'=>true,'message'=>'project_id obrigatório'], 422);
+        requireProjectAccess($pdo, $projId);
         $stmt = $pdo->prepare("SELECT * FROM prisma_checklist WHERE project_id = ? ORDER BY item_number");
         $stmt->execute([$projId]);
         jsonResponse($stmt->fetchAll());
@@ -65,6 +66,7 @@ if ($action === 'checklist') {
         $projId = (int)($data['project_id'] ?? 0);
         $num    = (int)($data['item_number'] ?? 0);
         if (!$projId || !$num) jsonResponse(['error'=>true,'message'=>'project_id e item_number obrigatórios'], 422);
+        requireProjectAccess($pdo, $projId);
         $stmt = $pdo->prepare("
             INSERT INTO prisma_checklist (project_id, item_number, completed, response, comment, page_reference)
             VALUES (?, ?, ?, ?, ?, ?)
@@ -232,6 +234,13 @@ case 'PUT':
 
     if (empty($sets)) {
         jsonResponse(['error' => true, 'message' => 'Nenhum campo para atualizar'], 422);
+    }
+
+    // Only the owner changes the project (and, with it, the exclusion reasons)
+    $stmt = $pdo->prepare("SELECT id FROM projects WHERE id = ? AND user_id = ?");
+    $stmt->execute([$id, $userId]);
+    if (!$stmt->fetch()) {
+        jsonResponse(['error' => true, 'message' => 'Projeto não encontrado'], 404);
     }
 
     $values[] = $id;

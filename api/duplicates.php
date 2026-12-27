@@ -10,6 +10,7 @@
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/api_guard.php';
+require_once __DIR__ . '/screening_status.php';
 require_once __DIR__ . '/../lib/DuplicateDetector.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -218,9 +219,13 @@ case 'PUT':
     $stmt->execute([$id]);
     $pair = $stmt->fetch();
     if (!$pair) jsonResponse(['error' => true, 'message' => 'Par não encontrado'], 404);
+    requireProjectAccess($pdo, (int) $pair['project_id']);
 
     if ($action === 'confirm') {
         $canonicalId = (int) ($data['canonical_id'] ?? $pair['article_id_1']);
+        if (!in_array($canonicalId, [(int) $pair['article_id_1'], (int) $pair['article_id_2']], true)) {
+            jsonResponse(['error' => true, 'message' => 'canonical_id não pertence ao par'], 422);
+        }
         $duplicateId = ($canonicalId === (int) $pair['article_id_1'])
                      ? (int) $pair['article_id_2']
                      : (int) $pair['article_id_1'];
@@ -260,6 +265,11 @@ case 'PUT':
 case 'DELETE':
     if ($id) {
         // Remove specific pair
+        $stmt = $pdo->prepare("SELECT project_id FROM duplicates WHERE id = ?");
+        $stmt->execute([$id]);
+        $pairProject = (int) $stmt->fetchColumn();
+        if (!$pairProject) jsonResponse(['error' => true, 'message' => 'Par não encontrado'], 404);
+        requireProjectAccess($pdo, $pairProject);
         $pdo->prepare("DELETE FROM duplicates WHERE id = ?")->execute([$id]);
         jsonResponse(['success' => true]);
     } else {
@@ -270,11 +280,17 @@ case 'DELETE':
 
         $pdo->beginTransaction();
         try {
-            // Revert articles marked as duplicates back to pending (only for this detection run)
-            $pdo->prepare("
-                UPDATE articles SET is_duplicate=0, duplicate_of=NULL, status='pending'
-                WHERE project_id=? AND is_duplicate=1
-            ")->execute([$projectId]);
+            // Records marked as duplicates return to the status given by their votes (no votes: identified)
+            $stmt = $pdo->prepare("
+                SELECT a.id, EXISTS (SELECT 1 FROM screening_decisions sd WHERE sd.article_id = a.id) AS has_votes
+                FROM articles a WHERE a.project_id = ? AND a.is_duplicate = 1
+            ");
+            $stmt->execute([$projectId]);
+            $marked = $stmt->fetchAll();
+            $upd = $pdo->prepare("UPDATE articles SET is_duplicate = 0, duplicate_of = NULL, status = ? WHERE id = ?");
+            foreach ($marked as $art) {
+                $upd->execute([$art['has_votes'] ? computeArticleStatusShared($pdo, (int) $art['id']) : 'identified', $art['id']]);
+            }
             // Remove all pairs for the project
             $pdo->prepare("DELETE FROM duplicates WHERE project_id=?")->execute([$projectId]);
             $pdo->commit();
