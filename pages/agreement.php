@@ -67,6 +67,8 @@ $agrPhase = ($_GET['phase'] ?? '') === 'eligibility' ? 'eligibility' : 'screenin
   </div>
 </div>
 
+<div id="agr-owner-warning" class="alert" style="display:none;margin-bottom:16px;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.55"></div>
+
 <!-- Conflitos -->
 <div class="card">
   <div class="card-header">
@@ -101,6 +103,7 @@ async function loadAgreement(updateUrl = false) {
     renderMembers(d.members);
     renderKappa(d);
     renderConflicts(d.conflicts, phase);
+    renderOwnerWarning(d);
   } catch (e) {
     document.getElementById('agr-kappa').innerHTML = `<div class="alert alert-error">Erro: ${escHtml(e.message)}</div>`;
   }
@@ -160,6 +163,18 @@ function renderKappa(d) {
       ${d.eligibility_scope ? `<br><span style="font-size:.74rem;color:var(--text-muted)">Texto completo (PRISMA 2020): ${d.eligibility_scope.reports_assessed} relatórios avaliados. Não entram na conta: ${d.eligibility_scope.not_retrieved} não recuperados e ${d.eligibility_scope.screening_divergence} registros vindos de divergência na triagem. As decisões continuam registradas.</span>` : ''}
     </div>
     ${table}`;
+}
+
+function renderOwnerWarning(d) {
+  const el = document.getElementById('agr-owner-warning');
+  if (d.screening_mode !== 'dual' || !d.owner_votes) { el.style.display = 'none'; return; }
+  const quem = d.is_owner ? 'Você é o dono do projeto e também está votando' : 'O dono do projeto também está votando';
+  el.innerHTML = `<i class="fa fa-triangle-exclamation" style="color:#fbbf24"></i>
+    <b>${quem}</b> (${d.owner_votes} voto${d.owner_votes > 1 ? 's' : ''} nesta fase).
+    Como o dono vê os votos dos outros revisores nos conflitos, a triagem não é totalmente cega para ele.
+    Para cegamento completo, o dono não vota: dois revisores cegos fazem a triagem e o dono só resolve os conflitos.
+    Todo voto dado, alterado ou desfeito fica no histórico (Exportar → Registro completo da revisão).`;
+  el.style.display = 'block';
 }
 
 function renderConflicts(conflicts, phase) {

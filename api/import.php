@@ -70,6 +70,7 @@ case 'POST':
     $sourceType = trim($_POST['source_type']   ?? 'other');
     $searchStr  = trim($_POST['search_string'] ?? '');
     $searchDate = trim($_POST['search_date']   ?? '') ?: null;
+    $searchFilt = trim($_POST['search_filters'] ?? '');
 
     if (!$projectId) jsonResponse(['error' => true, 'message' => 'project_id obrigatório'], 422);
 
@@ -145,12 +146,12 @@ case 'POST':
     try {
         $stmtSrc = $pdo->prepare("
             INSERT INTO search_sources
-                (project_id, name, source_type, search_string, search_date, file_name, total_imported)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+                (project_id, name, source_type, search_string, search_filters, search_date, file_name, total_imported)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         ");
         $stmtSrc->execute([
             $projectId, $sourceName, $sourceType,
-            $searchStr ?: null, $searchDate,
+            $searchStr ?: null, $searchFilt ?: null, $searchDate,
             $file['name'], 0
         ]);
         $sourceId = (int) $pdo->lastInsertId();

@@ -191,6 +191,7 @@ case 'POST':
             rating     = VALUES(rating),
             decided_at = NOW()
     ")->execute([$articleId, $reviewerId, $phase, $decision, $reasonId, $notes, $rating]);
+    logDecisionHistory($pdo, $articleId, $reviewerId, $phase, 'vote', $decision, $reasonId, $notes);
 
     // Update article status
     $newStatus = computeArticleStatus($pdo, $articleId);
@@ -216,6 +217,7 @@ case 'DELETE':
         WHERE article_id = ? AND phase = ?
               AND is_consensus = 0 AND (reviewer_id = ? OR reviewer_id IS NULL)
     ")->execute([$articleId, $phase, $reviewerId]);
+    logDecisionHistory($pdo, $articleId, $reviewerId, $phase, 'undo');
 
     // Recalculate article status
     $newStatus = computeArticleStatus($pdo, $articleId);

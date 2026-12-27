@@ -199,6 +199,13 @@ case 'POST':
     // Sincroniza critérios de exclusão da triagem com exclusion_reasons
     syncExclusionReasons($pdo, $newId, $data['exclusion_criteria'] ?? '');
 
+    // Review protocol (registration, version and link), optional
+    $proto = array_intersect_key($data, array_flip(['protocol_registry', 'protocol_version', 'protocol_url']));
+    if ($proto) {
+        $pdo->prepare("UPDATE projects SET protocol_registry = ?, protocol_version = ?, protocol_url = ? WHERE id = ?")
+            ->execute([$proto['protocol_registry'] ?? null, $proto['protocol_version'] ?? null, $proto['protocol_url'] ?? null, $newId]);
+    }
+
     // Inicializa checklist PRISMA 2020
     insertPrismaChecklist($pdo, $newId);
 
@@ -211,7 +218,8 @@ case 'PUT':
 
     $data = getJsonBody();
     $allowed = ['title','description','objective','inclusion_criteria',
-                'exclusion_criteria','search_period_start','search_period_end','status'];
+                'exclusion_criteria','search_period_start','search_period_end','status',
+                'protocol_registry','protocol_version','protocol_url'];
 
     $sets   = [];
     $values = [];

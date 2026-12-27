@@ -8,6 +8,7 @@
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/api_guard.php';
+require_once __DIR__ . '/screening_status.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
@@ -126,8 +127,9 @@ case 'GET':
             };
             jsonResponse(['counts' => [
                 'all'      => $cnt("1=1"),
-                'screened' => $cnt("a.status IN ('eligible','included')"),
-                'included' => $cnt(personalIncludedExists($reviewerId)),
+                // approved at screening = went to full text, including those excluded later
+                'screened' => $cnt(passedScreeningSql($pdo, (int) $projectId)),
+                'included' => $cnt("a.status = 'included'"),   // same set the button exports
                 'excluded' => $cnt("a.status = 'excluded'"),
             ]]);
         }

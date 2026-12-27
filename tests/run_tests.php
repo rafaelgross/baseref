@@ -11,6 +11,8 @@
  * 3. Eligibility agreement scope used by api/kappa.php
  * 4. Dashboard counters with PRISMA 2020 terms (pages/dashboard.php)
  * 5. Optional gtranslate widget is off by default (config/ui.php)
+ * 6. Duplicate detection, title phase (lib/DuplicateDetector.php)
+ * 7. LaTeX accents, BibTeX import and duplicate year option (lib/LatexText.php)
  */
 
 $totalTests = 0;
@@ -226,6 +228,83 @@ $pos = strpos($index, 'cdn.gtranslate.net');
 $guard = strrpos(substr($index, 0, (int) $pos), 'if (GTRANSLATE_ENABLED)');
 assertCondition($pos !== false && $guard !== false && strpos(substr($index, $guard, $pos - $guard), 'endif') === false,
     "index.php loads the gtranslate script only inside if (GTRANSLATE_ENABLED)");
+
+// =========================================================================
+// 6. Duplicate detection, title phase (lib/DuplicateDetector.php)
+// =========================================================================
+echo "\n6. Duplicate detection (title similarity with candidate filtering)\n";
+require_once __DIR__ . '/../lib/DuplicateDetector.php';
+
+$dupTitles = [
+    [1, 2021, 'Blockchain for the circular economy: a systematic review'],
+    [2, 2021, 'BLOCKCHAIN FOR THE CIRCULAR ECONOMY - A SYSTEMATIC REVIEW.'],
+    [3, 2022, 'Blockchain for the circular economy: a systematic reveiw'],
+    [4, 2024, 'Blockchain for the circular economy: a systematic review'],
+    [5, 2021, 'Smart contracts in reverse logistics of electronic waste'],
+    [6, null, 'Smart contracts in reverse logistics of electronic waste'],
+    [7, 2021, 'Tokenization of recycling incentives with NFTs'],
+    [8, 2021, ''],
+    [9, 2020, 'IoT'],
+    [10, 2020, 'IoT.'],
+];
+$dupItems = array_map(fn($r) => ['id' => $r[0], 'year' => $r[1], 'title' => normalizeTitle($r[2])], $dupTitles);
+
+$dupLegacy = function (array $items, float $th, array $skip = []): array {
+    $out = [];
+    for ($i = 0; $i < count($items); $i++) {
+        for ($j = $i + 1; $j < count($items); $j++) {
+            [$a, $b] = [$items[$i], $items[$j]];
+            if (empty($a['title']) || empty($b['title']) || isset($skip[$a['id'] . '_' . $b['id']])) continue;
+            if ($a['year'] && $b['year'] && abs($a['year'] - $b['year']) > 1) continue;
+            if (titleSimilarity($a['title'], $b['title']) >= $th) $out[] = $a['id'] . '_' . $b['id'];
+        }
+    }
+    return $out;
+};
+$dupKeys = fn(array $pairs) => array_map(fn($p) => $p[0] . '_' . $p[1], $pairs);
+
+$found = $dupKeys(findTitleDuplicatePairs($dupItems, 85));
+assertCondition(in_array('1_2', $found), "Case and punctuation variants are paired (1-2)");
+assertCondition(in_array('1_3', $found), "One-letter typo one year apart is paired (1-3)");
+assertCondition(!in_array('1_4', $found), "Identical titles three years apart are not compared (1-4)");
+assertCondition(in_array('5_6', $found), "A record without year is compared with any year (5-6)");
+assertCondition(in_array('9_10', $found), "Very short titles without indexable words are still compared (9-10)");
+assertCondition(!array_filter($found, fn($k) => in_array('8', explode('_', $k))), "Empty titles are never paired");
+foreach ([60, 85, 95] as $th) {
+    assertEquals($dupLegacy($dupItems, $th), $dupKeys(findTitleDuplicatePairs($dupItems, $th)),
+        "Same pairs as the all-against-all comparison at threshold $th");
+}
+assertEquals(['5_6', '9_10'], $dupKeys(findTitleDuplicatePairs($dupItems, 85, ['1_2' => true, '1_3' => true, '2_3' => true])),
+    "Pairs already found by DOI are skipped");
+findTitleDuplicatePairs($dupItems, 85, [], $dupStats);
+assertCondition($dupStats['compared'] < count($dupItems) * (count($dupItems) - 1) / 2, "Fewer comparisons than all against all");
+
+// =========================================================================
+// 7. LaTeX accents, BibTeX import and duplicate year option
+// =========================================================================
+echo "\n7. LaTeX accents, BibTeX import and duplicate year option\n";
+require_once __DIR__ . '/../lib/LatexText.php';
+require_once __DIR__ . '/../lib/BibTexParser.php';
+foreach ([
+    ["Jos\\'e Orsi", 'José Orsi'], ["S\\^onia Barros", 'Sônia Barros'], ["Ana\\'\\isa Pinto", 'Anaísa Pinto'],
+    ["Jonathan Gon{\\ccalves Filippon", 'Jonathan Gonçalves Filippon'], ["aten{\\c{c}}\\~{a}o", 'atenção'],
+    ["G Lindstr\\\"om", 'G Lindström'], ["Marc-Andr\\'e Kaufhold", 'Marc-André Kaufhold'], ["COH-FIT-C\\&A", 'COH-FIT-C&A'],
+    ['pergunta: \\"Como avaliar\\" o curso', 'pergunta: "Como avaliar" o curso'],
+    ['a palavra \\"higienizar\\" por \\"lavar\\" em', 'a palavra "higienizar" por "lavar" em'],
+    ['\\"educação especial\\" no texto', '"educação especial" no texto'],
+    ["o \\'mercado\\' de trabalho", "o 'mercado' de trabalho"], ['\\"Ozt\\"urk', 'Öztürk'],
+    ['com $\\mathbf{R}$ 95\\%', 'com $\\mathbf{R}$ 95%'],
+    ['José já ok', 'José já ok'], ['Sem barra {chave}', 'Sem barra {chave}'],
+] as [$in, $out]) {
+    assertEquals($out, latexToUtf8($in), "latexToUtf8: $out");
+}
+$bib = (new BibTexParser())->parse("@article{k1,\n author = {Gon{\\c{c}}alves, Jos{\\'e} and S\\^onia Barros},\n title = {Sa{\\'u}de mental na aten{\\c{c}}{\\~a}o prim{\\'a}ria},\n year = {2021}\n}\n", 'other')['entries'][0];
+assertEquals('Saúde mental na atenção primária', $bib['title'], 'BibTeX import decodes accents in the title');
+assertEquals(['José Gonçalves', 'Sônia Barros'], $bib['authors'], 'BibTeX import decodes accents in author names');
+$yearItems = [['id' => 1, 'year' => 2016, 'title' => normalizeTitle('Health education for diabetic patients')],
+              ['id' => 2, 'year' => 2019, 'title' => normalizeTitle('Health education for diabetic patients.')]];
+assertEquals(0, count(findTitleDuplicatePairs($yearItems, 85)), 'Year rule skips titles more than 1 year apart');
+assertEquals(1, count(findTitleDuplicatePairs($yearItems, 85, [], $st, false)), 'Comparing without the year rule finds them');
 
 echo "\n--------------------------------------------------\n";
 echo "Summary: $passedTests / $totalTests tests passed.\n";

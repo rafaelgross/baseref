@@ -53,6 +53,9 @@ CREATE TABLE IF NOT EXISTS projects (
     search_period_start YEAR,
     search_period_end YEAR,
     screening_mode ENUM('single', 'dual') NOT NULL DEFAULT 'single',
+    protocol_registry VARCHAR(255) NULL COMMENT 'Protocol registration (e.g. PROSPERO CRD42..., OSF)',
+    protocol_version  VARCHAR(50)  NULL COMMENT 'Protocol version',
+    protocol_url      VARCHAR(500) NULL COMMENT 'Link to the published protocol',
     status ENUM('active', 'completed', 'archived') DEFAULT 'active',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -83,6 +86,7 @@ CREATE TABLE IF NOT EXISTS search_sources (
     name VARCHAR(100) NOT NULL COMMENT 'e.g. Scopus, Web of Science, PubMed',
     source_type ENUM('scopus', 'wos', 'pubmed', 'embase', 'other') DEFAULT 'other',
     search_string TEXT,
+    search_filters TEXT NULL COMMENT 'Filters applied in the database (years, language, document type...)',
     search_date DATE,
     file_name VARCHAR(255),
     total_imported INT DEFAULT 0,
@@ -416,3 +420,19 @@ FROM projects p
 LEFT JOIN search_sources ss ON ss.project_id = p.id
 LEFT JOIN articles a ON a.project_id = p.id
 GROUP BY p.id;
+
+-- Vote history (append-only)
+CREATE TABLE IF NOT EXISTS screening_decision_history (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  article_id INT NOT NULL,
+  reviewer_id INT NULL,
+  is_consensus TINYINT(1) NOT NULL DEFAULT 0,
+  phase ENUM('screening','eligibility') NOT NULL,
+  action ENUM('vote','undo') NOT NULL DEFAULT 'vote',
+  decision ENUM('include','exclude','uncertain') NULL,
+  reason_id INT NULL,
+  notes TEXT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_article (article_id),
+  KEY idx_reviewer (reviewer_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

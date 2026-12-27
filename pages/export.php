@@ -49,7 +49,7 @@ if (!$projectId): ?>
       </div>
       <div>
         <h3 style="font-size:0.95rem;font-weight:600">Aprovados na Triagem</h3>
-        <p class="text-muted text-xs">Artigos que passaram para a fase de elegibilidade</p>
+        <p class="text-muted text-xs">Passaram do título/resumo para o texto completo, inclusive os excluídos depois na elegibilidade</p>
       </div>
     </div>
     <span class="badge badge-screened" id="count-screened">— artigos</span>
@@ -99,7 +99,7 @@ if (!$projectId): ?>
       </div>
       <div>
         <h3 style="font-size:0.95rem;font-weight:600">Artigos Excluídos</h3>
-        <p class="text-muted text-xs">Artigos descartados com motivos de exclusão</p>
+        <p class="text-muted text-xs">Excluídos na triagem ou na elegibilidade, com fase, motivo, revisor e data (sem as duplicatas)</p>
       </div>
     </div>
     <span class="badge badge-excluded" id="count-excluded">— artigos</span>
@@ -115,13 +115,33 @@ if (!$projectId): ?>
 
 </div>
 
+<!-- Registro completo da revisão -->
+<div class="card" style="margin-top:20px">
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <div style="width:42px;height:42px;border-radius:10px;background:rgba(124,92,255,0.12);display:flex;align-items:center;justify-content:center">
+      <i class="fa fa-box-archive" style="color:#9c7cff"></i>
+    </div>
+    <div style="flex:1;min-width:240px">
+      <h3 style="font-size:0.95rem;font-weight:600">Registro completo da revisão</h3>
+      <p class="text-muted text-xs">Um arquivo ZIP para responder a revisores e periódicos: protocolo e buscas por base,
+        todos os registros, excluídos com motivo, votos de cada revisor e o histórico deles, sugestões da IA com
+        modelo e concordância, avaliação de qualidade e duplicatas.</p>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="doExport('package','all')">
+      <i class="fa fa-file-zipper"></i> Baixar ZIP
+    </button>
+  </div>
+</div>
+
 <!-- Campos do CSV -->
 <div class="card" style="margin-top:24px">
   <h3 class="card-title"><i class="fa fa-table"></i> Campos exportados (CSV)</h3>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
     <?php foreach (['ID','Título','Autores','Ano','Periódico','Volume','Número','Páginas','DOI','URL',
-      'Tipo de Documento','Editora','ISSN','Idioma','Palavras-chave','Base de Dados',
-      'Citações','Acesso Aberto','Status','Motivo de Exclusão'] as $f): ?>
+      'ISSN','Tipo de Documento','Idioma','Editora','Citações','Acesso Aberto','Base de Dados','Status',
+      'Fase da exclusão','Motivo de exclusão','Observação da decisão','Data da decisão final',
+      'Decisões dos revisores','Sugestão da IA','Critério citado pela IA','Modelo da IA',
+      'Avaliação de qualidade','Pontuação de qualidade','Palavras-chave','Resumo'] as $f): ?>
     <span class="chip"><?= $f ?></span>
     <?php endforeach; ?>
   </div>
@@ -156,8 +176,9 @@ function doExport(format, scope) {
   const url = `api/export.php?project_id=${EXP_PROJECT_ID}&format=${format}&scope=${scope}`;
   window.location.href = url;
 
-  const label = {csv:'CSV', bibtex:'BibTeX', json:'JSON'}[format];
-  const scopeLabel = {all:'Todos', screened:'Triados', included:'Incluídos', excluded:'Excluídos'}[scope];
+  const label = {csv:'CSV', bibtex:'BibTeX', json:'JSON', package:'ZIP'}[format];
+  const scopeLabel = format === 'package' ? 'Registro completo'
+    : {all:'Todos', screened:'Aprovados na triagem', included:'Incluídos', excluded:'Excluídos'}[scope];
   const time = new Date().toLocaleTimeString('pt-BR');
   exportLog.unshift(`<span style="color:var(--text-secondary)">[${time}]</span> ${label} — ${scopeLabel}`);
 

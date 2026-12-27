@@ -242,7 +242,7 @@ function renderRefs(refs) {
   }
   const html = refs.map((r, i) =>
     `<div class="ref-item">
-      <span class="ref-number">${i + 1}</span>${escHtml(r.reference)}
+      ${escHtml(r.reference)}
     </div>`
   ).join('');
   document.getElementById('refs-output').innerHTML = html;
@@ -251,7 +251,8 @@ function renderRefs(refs) {
 // ── Actions ─────────────────────────────────────────────────────
 function copyRefs() {
   if (!lastRefs.length) return;
-  const text = lastRefs.map((r, i) => (i + 1) + '. ' + r.reference).join('\n\n');
+  // ABNT and APA lists are alphabetical, without numbers
+  const text = lastRefs.map(r => r.reference).join('\n\n');
   navigator.clipboard.writeText(text).then(() => {
     showToast('Referências copiadas!', 'success');
   }).catch(() => {
@@ -269,7 +270,8 @@ function copyRefs() {
 function downloadRefs() {
   if (!lastRefs.length) return;
   const fmtLabel = currentFormat === 'abnt' ? 'ABNT_NBR6023' : 'APA7';
-  const text = lastRefs.map((r, i) => (i + 1) + '. ' + r.reference).join('\n\n');
+  // ABNT and APA lists are alphabetical, without numbers
+  const text = lastRefs.map(r => r.reference).join('\n\n');
   const blob = new Blob(['\uFEFF' + text], { type: 'text/plain;charset=utf-8' });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');

@@ -157,6 +157,15 @@ if ($method === 'GET') {
     // Revisor cego não vê o voto dos outros
     $conflicts = $canSeeOthers ? $stmt->fetchAll() : [];
 
+    // Owner who also votes: they see the other votes in the conflicts, so the
+    // screening is not fully blind for them (the page shows a notice)
+    $stmt = $pdo->prepare("
+        SELECT COUNT(*) FROM screening_decisions sd JOIN articles a ON a.id = sd.article_id
+        WHERE a.project_id = ? AND sd.phase = ? AND sd.is_consensus = 0 AND sd.reviewer_id = ?
+    ");
+    $stmt->execute([$projectId, $phase, (int) ($proj['user_id'] ?? 0)]);
+    $ownerVotes = (int) $stmt->fetchColumn();
+
     jsonResponse([
         'screening_mode' => $proj['screening_mode'] ?? 'single',
         'is_owner'       => (int) ($proj['user_id'] ?? 0) === (int) $apiUser['id'],
@@ -171,6 +180,7 @@ if ($method === 'GET') {
         'contingency'    => $contingency,
         'categories'     => $cats,
         'conflicts'      => $conflicts,
+        'owner_votes'    => $ownerVotes,
     ]);
 }
 
@@ -209,6 +219,7 @@ case 'consensus':
 
     // Recalcula status (mesma lógica do screening.php)
     require_once __DIR__ . '/screening_status.php';
+    logDecisionHistory($pdo, $articleId, (int) $apiUser['id'], $phase, 'vote', $decision, $reasonId, $notes, true);
     $newStatus = computeArticleStatusShared($pdo, $articleId);
     $pdo->prepare("UPDATE articles SET status = ? WHERE id = ?")->execute([$newStatus, $articleId]);
 

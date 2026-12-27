@@ -18,7 +18,7 @@
 - **Bibliometrics** — 30+ charts and networks (Lotka's and Bradford's laws, co-authorship, keyword co-occurrence, thematic maps, country collaboration, h/g/m indices, and more), filterable by dataset and exportable to XLSX per chart
 - **PICO(C) extraction** — Structured data extraction for included studies
 - **Quality/risk-of-bias assessment** — CASP, JBI, or a custom instrument
-- **Export** — CSV, BibTeX, and JSON for every scope
+- **Export** — CSV, BibTeX, and JSON for every scope, plus a ZIP with the full review record (protocol, searches, exclusions with reasons, reviewer votes and their history, quality assessment, duplicates)
 - **PRISMA 2020 checklist** — 27 items to ensure reporting compliance
 - **Admin panel** — Usage overview and "view as user" support for troubleshooting
 

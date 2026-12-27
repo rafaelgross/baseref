@@ -76,6 +76,12 @@ if (!$projectId):
                   placeholder='Ex: TITLE-ABS-KEY("blockchain" AND "circular economy")'></textarea>
       </div>
 
+      <div class="form-group">
+        <label class="form-label">Filtros aplicados na base (opcional)</label>
+        <input type="text" class="form-control" id="f-search-filters" maxlength="2000"
+               placeholder="Ex: 2015–2024; artigos e revisões; inglês e português">
+      </div>
+
       <button type="submit" class="btn btn-primary w-full" id="btn-import">
         <i class="fa fa-play"></i> Iniciar Importação
       </button>
@@ -236,6 +242,7 @@ async function startImport(e) {
   form.append('source_type',   document.getElementById('f-source-type').value);
   form.append('search_date',   document.getElementById('f-search-date').value);
   form.append('search_string', document.getElementById('f-search-string').value);
+  form.append('search_filters', document.getElementById('f-search-filters').value);
 
   try {
     const r   = await fetch('api/import.php', { method: 'POST', body: form });

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/LatexText.php';
 /**
  * PRISMA-SLR - Parser BibTeX
  *
@@ -319,6 +320,7 @@ class BibTexParser
     /** Remove chaves aninhadas e quebras de linha extras */
     private function cleanBraces(string $s): string
     {
+        $s = latexToUtf8($s);   // Jos\'e, aten{\c{c}}\~{a}o -> José, atenção
         $s = preg_replace('/\{+([^{}]*)\}+/', '$1', $s);
         $s = preg_replace('/\s+/', ' ', $s);
         return trim($s);

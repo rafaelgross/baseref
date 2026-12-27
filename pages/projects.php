@@ -85,6 +85,20 @@
           </div>
         </div>
 
+        <!-- Protocolo da revisão (reprodutibilidade) -->
+        <div class="form-group">
+          <label class="form-label"><i class="fa fa-file-signature"></i> Protocolo da revisão (opcional)</label>
+          <div class="form-row" style="margin-bottom:6px">
+            <input type="text" class="form-control" id="f-protocol-registry" maxlength="255"
+                   placeholder="Registro: ex. PROSPERO CRD42024000000 ou OSF">
+            <input type="text" class="form-control" id="f-protocol-version" maxlength="50"
+                   placeholder="Versão: ex. 1.0 (12/03/2026)">
+          </div>
+          <input type="url" class="form-control" id="f-protocol-url" maxlength="500"
+                 placeholder="Link do protocolo publicado (https://...)">
+          <p class="text-muted text-xs" style="margin-top:4px">Sai no pacote "Registro completo da revisão", junto com as buscas de cada base.</p>
+        </div>
+
         <div class="form-group">
           <label class="form-label">Descrição (opcional)</label>
           <textarea class="form-control" id="f-description" rows="2"
@@ -269,7 +283,7 @@ function openProjectModal(data = null) {
   editingProjectId = null;
   document.getElementById('modal-title').textContent = 'Novo Projeto';
   document.getElementById('project-id-field').value = '';
-  ['title','objective','start','end','description'].forEach(f => {
+  ['title','objective','start','end','description','protocol-registry','protocol-version','protocol-url'].forEach(f => {
     document.getElementById('f-'+f).value = '';
   });
   clearCriteria();
@@ -288,6 +302,9 @@ async function editProject(id) {
     document.getElementById('f-start').value        = p.search_period_start || '';
     document.getElementById('f-end').value          = p.search_period_end || '';
     document.getElementById('f-description').value  = p.description || '';
+    document.getElementById('f-protocol-registry').value = p.protocol_registry || '';
+    document.getElementById('f-protocol-version').value  = p.protocol_version || '';
+    document.getElementById('f-protocol-url').value      = p.protocol_url || '';
     setCriteria('inclusion', p.inclusion_criteria || '');
     setCriteria('exclusion', p.exclusion_criteria || '');
     document.getElementById('project-modal').classList.add('open');
@@ -316,6 +333,9 @@ async function saveProject(e) {
     search_period_start: document.getElementById('f-start').value || null,
     search_period_end:   document.getElementById('f-end').value   || null,
     description:         document.getElementById('f-description').value.trim(),
+    protocol_registry:   document.getElementById('f-protocol-registry').value.trim() || null,
+    protocol_version:    document.getElementById('f-protocol-version').value.trim() || null,
+    protocol_url:        document.getElementById('f-protocol-url').value.trim() || null,
   };
 
   if (!data.title) {

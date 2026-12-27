@@ -82,7 +82,13 @@ if (!$projectId): ?>
       </button>
     </div>
   </div>
-  <p class="form-hint" style="margin-top:8px">O algoritmo verifica DOI idêntico (100% match) e similaridade de título usando similar_text. Artigos com ano > 1 ano de diferença são ignorados.</p>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:.84rem;cursor:pointer">
+    <input type="checkbox" id="ignore-year">
+    Comparar títulos mesmo com mais de 1 ano de diferença entre as publicações
+  </label>
+  <p class="form-hint" style="margin-top:6px">O algoritmo verifica DOI idêntico (100% match) e similaridade de título usando similar_text.
+    Por padrão, pares com mais de 1 ano de diferença não são comparados por título; marque a opção acima quando o ano
+    diverge entre as bases (ex.: publicação online em um ano e impressa no outro). A detecção fica mais lenta em projetos grandes.</p>
 </div>
 
 <!-- Tabs -->
@@ -123,7 +129,8 @@ async function runDetection() {
     const r = await fetch('api/duplicates.php', {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ project_id: DUP_PROJECT_ID, title_threshold: parseFloat(threshold) })
+      body: JSON.stringify({ project_id: DUP_PROJECT_ID, title_threshold: parseFloat(threshold),
+                             ignore_year: document.getElementById('ignore-year').checked })
     });
     const res = await r.json();
     if (res.error) throw new Error(res.message);

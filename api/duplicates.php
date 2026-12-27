@@ -10,6 +10,7 @@
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/api_guard.php';
+require_once __DIR__ . '/../lib/DuplicateDetector.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
@@ -116,6 +117,7 @@ case 'POST':
     // Detect duplicates for a project
     // Algorithm settings
     $titleThreshold = (float) ($data['title_threshold'] ?? 85); // minimum title similarity %
+    $ignoreYear     = !empty($data['ignore_year']);              // compare titles even when the years are far apart
 
     // Fetch non-duplicate articles
     $stmt = $pdo->prepare("
@@ -162,13 +164,8 @@ case 'POST':
         }
     }
 
-    // 2. Match by similar title
-    // Processed in chunks to avoid timeouts
-    $titleNormMap = [];
-    foreach ($articles as $art) {
-        $titleNormMap[$art['id']] = normalizeTitle($art['title'] ?? '');
-    }
-
+    // 2. Match by similar title (only compares records that share rare words;
+    //    see lib/DuplicateDetector.php)
     $processedDoi = []; // pairs already detected by DOI
     foreach ($byDoi as $doi => $ids) {
         foreach ($ids as $id1) {
@@ -178,36 +175,20 @@ case 'POST':
         }
     }
 
-    for ($i = 0; $i < $n; $i++) {
-        $art1   = $articles[$i];
-        $title1 = $titleNormMap[$art1['id']];
-        if (empty($title1)) continue;
-
-        for ($j = $i + 1; $j < $n; $j++) {
-            $art2 = $articles[$j];
-
-            // Skip if already detected by DOI
-            if (isset($processedDoi[$art1['id'] . '_' . $art2['id']])) continue;
-
-            $title2 = $titleNormMap[$art2['id']];
-            if (empty($title2)) continue;
-
-            // Optimization: skip if years are too far apart (> 1 year)
-            if ($art1['year'] && $art2['year'] && abs($art1['year'] - $art2['year']) > 1) {
-                $skipped++;
-                continue;
-            }
-
-            // Compute title similarity
-            $sim = titleSimilarity($title1, $title2);
-
-            if ($sim >= $titleThreshold) {
-                $type = $sim >= 95 ? 'title' : 'combined';
-                $stmtInsert->execute([$projectId, $art1['id'], $art2['id'], round($sim, 2), $type]);
-                $detected++;
-            }
-        }
+    $items = [];
+    foreach ($articles as $art) {
+        $items[] = ['id' => $art['id'], 'year' => $art['year'], 'title' => normalizeTitle($art['title'] ?? '')];
     }
+    $titlePairs = findTitleDuplicatePairs($items, $titleThreshold, $processedDoi, $dupStats, !$ignoreYear);
+    $skipped = $dupStats['skipped_year'];
+
+    $pdo->beginTransaction();
+    foreach ($titlePairs as [$id1, $id2, $sim]) {
+        $type = $sim >= 95 ? 'title' : 'combined';
+        $stmtInsert->execute([$projectId, $id1, $id2, round($sim, 2), $type]);
+        $detected++;
+    }
+    $pdo->commit();
 
     jsonResponse([
         'success'          => true,
@@ -216,6 +197,7 @@ case 'POST':
         'pairs_detected'   => $detected,
         'pairs_skipped'    => $skipped,
         'threshold_used'   => $titleThreshold,
+        'year_rule'        => !$ignoreYear,
     ]);
     break;
 

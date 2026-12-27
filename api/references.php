@@ -8,6 +8,7 @@ header('Access-Control-Allow-Origin: *');
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/api_guard.php';
+require_once __DIR__ . '/../lib/LatexText.php';
 
 $apiUser    = requireApiAuth();
 $reviewerId = (int) $apiUser['id'];
@@ -74,12 +75,13 @@ try {
     // Groups authors by article_id (parses full_name into last/first)
     $authorsByArticle = [];
     foreach ($authRows as $row) {
-        $authorsByArticle[$row['article_id']][] = parseFullName($row['full_name'] ?? '');
+        $authorsByArticle[$row['article_id']][] = parseFullName(latexToUtf8($row['full_name'] ?? ''));
     }
 
     // ── Generate references ───────────────────────────────────────
     $references = [];
     foreach ($articles as $art) {
+        foreach (['title', 'journal', 'publisher'] as $f) $art[$f] = latexToUtf8($art[$f] ?? '');
         $authors = $authorsByArticle[$art['id']] ?? [];
         $ref = ($format === 'apa')
              ? formatAPA($art, $authors)
@@ -111,26 +113,26 @@ try {
 function formatABNT(array $art, array $authors): string
 {
     $authorStr = abntAuthors($authors);
-    $title     = mb_strtoupper(trim($art['title'] ?? ''));
+    $title     = mb_strtoupper(trim($art['title'] ?? ''), 'UTF-8');
     $journal   = trim($art['journal'] ?? '');
     $year      = $art['year'] ?? '';
     $vol       = $art['volume'] ?? '';
     $num       = $art['issue'] ?? '';
-    $pgs       = normPages($art['pages'] ?? $art['article_number'] ?? '');
+    $pgs       = normPages(trim($art['pages'] ?? '') !== '' ? $art['pages'] : ($art['article_number'] ?? ''));
     $doi       = normDoi($art['doi'] ?? '');
     $publisher = trim($art['publisher'] ?? '');
 
-    $ref = $authorStr . '. ' . $title . '.';
+    $ref = withDot($authorStr) . ' ' . withDot($title);
 
     if ($journal) {
-        $ref .= ' ' . $journal;
+        $ref .= ' ' . rtrim($journal, '. ');
         if ($vol)  $ref .= ', v. ' . $vol;
         if ($num)  $ref .= ', n. ' . $num;
         if ($pgs)  $ref .= ', p. ' . $pgs;
         if ($year) $ref .= ', ' . $year;
         $ref .= '.';
     } elseif ($publisher) {
-        $ref .= ' ' . $publisher . ($year ? ', ' . $year : '') . '.';
+        $ref .= ' ' . rtrim($publisher, '. ') . ($year ? ', ' . $year : '') . '.';
     } elseif ($year) {
         $ref .= ' ' . $year . '.';
     }
@@ -148,7 +150,7 @@ function abntAuthors(array $authors): string
     $list  = array_slice($authors, 0, 3);
     $parts = [];
     foreach ($list as $a) {
-        $last  = mb_strtoupper(trim($a['last']));
+        $last  = mb_strtoupper(trim($a['last']), 'UTF-8');
         $first = trim($a['first'] ?? '');
         if ($first) {
             $words = preg_split('/[\s\-]+/', $first, -1, PREG_SPLIT_NO_EMPTY);
@@ -174,14 +176,14 @@ function formatAPA(array $art, array $authors): string
     $journal   = trim($art['journal'] ?? '');
     $vol       = $art['volume'] ?? '';
     $num       = $art['issue'] ?? '';
-    $pgs       = normPages($art['pages'] ?? $art['article_number'] ?? '');
+    $pgs       = normPages(trim($art['pages'] ?? '') !== '' ? $art['pages'] : ($art['article_number'] ?? ''));
     $doi       = normDoi($art['doi'] ?? '');
     $publisher = trim($art['publisher'] ?? '');
 
-    $ref = $authorStr . ' ' . $year . ' ' . $title . '.';
+    $ref = withDot($authorStr) . ' ' . $year . '. ' . withDot($title);
 
     if ($journal) {
-        $ref .= ' ' . $journal;
+        $ref .= ' ' . rtrim($journal, '. ');
         if ($vol) {
             $ref .= ', ' . $vol;
             if ($num) $ref .= '(' . $num . ')';
@@ -189,7 +191,7 @@ function formatAPA(array $art, array $authors): string
         if ($pgs) $ref .= ', ' . $pgs;
         $ref .= '.';
     } elseif ($publisher) {
-        $ref .= ' ' . $publisher . '.';
+        $ref .= ' ' . rtrim($publisher, '. ') . '.';
     }
 
     if ($doi) $ref .= ' https://doi.org/' . $doi;
@@ -226,12 +228,12 @@ function apaAuthors(array $authors): string
             $words = preg_split('/[\s\-]+/', $f, -1, PREG_SPLIT_NO_EMPTY);
             $f = implode(' ', array_map(fn($w) => mb_strtoupper(mb_substr($w, 0, 1)) . '.', $words));
         }
-        $str = implode(', ', $parts) . ', . . . ' . ($f ? "$l, $f" : $l) . '.';
+        $str = implode(', ', $parts) . ', . . . ' . withDot($f ? "$l, $f" : $l);
     } elseif ($total === 1) {
-        $str = $parts[0] . '.';
+        $str = withDot($parts[0]);
     } else {
         $last = array_pop($parts);
-        $str  = implode(', ', $parts) . ', & ' . $last . '.';
+        $str  = implode(', ', $parts) . ', & ' . withDot($last);
     }
 
     return $str;
@@ -279,7 +281,15 @@ function normPages(string $p): string
 function sentenceCase(string $s): string
 {
     if (!$s) return $s;
-    return mb_strtoupper(mb_substr($s, 0, 1)) . mb_strtolower(mb_substr($s, 1));
+    return mb_strtoupper(mb_substr($s, 0, 1, 'UTF-8'), 'UTF-8') . mb_strtolower(mb_substr($s, 1, null, 'UTF-8'), 'UTF-8');
+}
+
+/** Adds the final period without doubling it ("et al.", "J.", "?" and "!" stay as they are). */
+function withDot(string $s): string
+{
+    $s = rtrim($s);
+    if ($s === '') return $s;
+    return preg_match('/[.?!]$/u', $s) ? $s : $s . '.';
 }
 
 function monthPT(int $m): string
