@@ -242,7 +242,7 @@ async function loadDuplicates(status = currentDupStatus) {
     html += '</div>';
     container.innerHTML = html;
   } catch(e) {
-    container.innerHTML = `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro: ${e.message}</div>`;
+    container.innerHTML = `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro: ${escHtml(e.message)}</div>`;
   }
 }
 

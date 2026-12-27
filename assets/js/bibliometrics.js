@@ -829,7 +829,7 @@ function buildCountryMap(containerId, rows) {
             // find country name
             const name = rows.find(r => nameToNumeric[r.country] === +d.id)?.country || d.id;
             tip.style('display','block')
-               .html(`<strong>${name}</strong><br>N Documents: ${n}`);
+               .html(`<strong>${escHtml(name)}</strong><br>N Documents: ${n}`);
             d3.select(this).attr('stroke','#1d4ed8').attr('stroke-width',1.2);
           })
           .on('mousemove', function(event) {
@@ -1194,7 +1194,7 @@ function buildCountryCollabChart(containerId, data) {
     svg += `<line x1="${pos[e.c1].x.toFixed(1)}" y1="${pos[e.c1].y.toFixed(1)}"
                   x2="${pos[e.c2].x.toFixed(1)}" y2="${pos[e.c2].y.toFixed(1)}"
                   stroke="#00D4FF" stroke-width="${t}" stroke-opacity="${op}">
-              <title>${e.c1} &#8596; ${e.c2}: ${bt('n_articles', { n: e.weight })}</title></line>`;
+              <title>${escHtml(e.c1)} &#8596; ${escHtml(e.c2)}: ${bt('n_articles', { n: e.weight })}</title></line>`;
   });
   // Nós
   countries.forEach(c => {
@@ -1203,11 +1203,11 @@ function buildCountryCollabChart(containerId, data) {
     const r = Math.max(6, Math.round(6 + 14 * pn / maxN));
     svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}"
                     fill="#8b5cf6" fill-opacity="0.85" stroke="#a78bfa" stroke-width="1.5">
-              <title>${c}: ${bt('n_articles', { n: pn })}</title></circle>`;
+              <title>${escHtml(c)}: ${bt('n_articles', { n: pn })}</title></circle>`;
     const anchor = p.x < cx - 10 ? 'end' : p.x > cx + 10 ? 'start' : 'middle';
     const dy = p.y < cy ? -r - 3 : r + 11;
     svg += `<text x="${p.x.toFixed(1)}" y="${(p.y + dy).toFixed(1)}"
-                  text-anchor="${anchor}" font-size="9" fill="#94a3b8">${c}</text>`;
+                  text-anchor="${anchor}" font-size="9" fill="#94a3b8">${escHtml(c)}</text>`;
   });
   svg += '</svg>';
   el.innerHTML = svg;

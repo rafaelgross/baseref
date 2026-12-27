@@ -196,7 +196,7 @@ async function loadArticles(page = 1) {
     // Pagination
     buildPagination(d.page, d.last_page);
   } catch(e) {
-    container.innerHTML = `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro: ${e.message}</div>`;
+    container.innerHTML = `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -254,16 +254,16 @@ async function showArticle(id) {
         ${kwPlus ? `<div><strong style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted)">Keywords-Plus (WoS)</strong><div class="keyword-chips" style="margin-top:8px">${kwPlus}</div></div>` : ''}
         <hr class="divider">
         <div class="form-row" style="font-size:0.82rem;color:var(--text-secondary)">
-          <div><strong>Volume/Número:</strong> ${a.volume||'—'}/${a.issue||'—'}</div>
-          <div><strong>Páginas:</strong> ${a.pages||'—'}</div>
-          <div><strong>ISSN:</strong> ${a.issn||'—'}</div>
+          <div><strong>Volume/Número:</strong> ${escHtml(a.volume||'—')}/${escHtml(a.issue||'—')}</div>
+          <div><strong>Páginas:</strong> ${escHtml(a.pages||'—')}</div>
+          <div><strong>ISSN:</strong> ${escHtml(a.issn||'—')}</div>
           <div><strong>Editora:</strong> ${escHtml(a.publisher||'—')}</div>
           <div><strong>Citações:</strong> ${a.cited_by||0}</div>
           <div><strong>Open Access:</strong> ${a.open_access?'✓ Sim':'✗ Não'}</div>
         </div>
       </div>`;
   } catch(e) {
-    content.innerHTML = `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro: ${e.message}</div>`;
+    content.innerHTML = `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro: ${escHtml(e.message)}</div>`;
   }
 }
 

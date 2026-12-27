@@ -401,7 +401,7 @@ async function loadScreening(page = scrPage) {
 
     buildScrPagination(d.page, d.last_page);
   } catch(e) {
-    container.innerHTML = `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro: ${e.message}</div>`;
+    container.innerHTML = `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -438,7 +438,7 @@ function renderList(articles, filter) {
     html += `<tr>
       <td>
         <span style="font-weight:600;font-size:0.86rem;cursor:pointer;color:var(--primary);text-decoration:none"
-              onclick='showAbstract(${JSON.stringify(a).replace(/'/g,"&apos;")})'
+              data-article="${escAttr(JSON.stringify(a))}" onclick="showAbstract(JSON.parse(this.dataset.article))"
               title="Clique para ver o resumo">${escHtml(a.title)}</span>
         ${a.doi ? `<br><small><a href="https://doi.org/${escAttr(a.doi)}" target="_blank" class="text-muted" style="font-size:0.72rem">DOI</a></small>` : ''}
       </td>
@@ -482,7 +482,7 @@ function renderCards(articles, filter) {
               <span><i class="fa fa-journal-whills"></i>${escHtml(a.journal||'—')}</span>
               <span class="badge badge-${a.source_type}">${a.source_type?.toUpperCase()}</span>
               ${a.doi ? `<a href="https://doi.org/${escAttr(a.doi)}" target="_blank" class="text-muted text-xs"><i class="fa fa-link"></i> DOI</a>` : ''}
-              ${a.url ? `<a href="${escAttr(a.url)}" target="_blank" class="text-muted text-xs"><i class="fa fa-external-link"></i> Link</a>` : ''}
+              ${safeUrl(a.url) ? `<a rel="noopener" href="${escAttr(safeUrl(a.url))}" target="_blank" class="text-muted text-xs"><i class="fa fa-external-link"></i> Link</a>` : ''}
             </div>
             ${a.abstract ? `<div class="article-abstract">${escHtml(a.abstract)}</div>` : '<div class="text-muted text-xs" style="font-style:italic">Resumo não disponível</div>'}
             ${dec === 'include' && a.rating ? `<div style="margin-top:6px">${starsHtml(a.rating, '0.9rem')} <span style="font-size:0.75rem;color:var(--text-muted)">${STAR_LABELS[a.rating]}</span></div>` : ''}

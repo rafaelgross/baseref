@@ -106,7 +106,7 @@ async function loadIncluded(page = incPage) {
     renderTable(d.articles);
     buildIncPagination(d.page, d.last_page);
   } catch(e) {
-    wrapper.innerHTML = `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro: ${e.message}</div>`;
+    wrapper.innerHTML = `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -193,7 +193,7 @@ async function showDetail(articleId) {
         <span><i class="fa fa-calendar"></i>${d.year||'—'}</span>
         ${d.journal ? `<span><i class="fa fa-journal-whills"></i>${escHtml(d.journal)}</span>` : ''}
         ${d.doi ? `<a href="https://doi.org/${escAttr(d.doi)}" target="_blank" class="btn btn-outline btn-sm"><i class="fa fa-link"></i> DOI</a>` : ''}
-        ${d.url ? `<a href="${escAttr(d.url)}" target="_blank" class="btn btn-ghost btn-sm"><i class="fa fa-external-link"></i> Texto Completo</a>` : ''}
+        ${safeUrl(d.url) ? `<a rel="noopener" href="${escAttr(safeUrl(d.url))}" target="_blank" class="btn btn-ghost btn-sm"><i class="fa fa-external-link"></i> Texto Completo</a>` : ''}
       </div>`;
 
     if (d.abstract) {
@@ -238,7 +238,7 @@ async function showDetail(articleId) {
 
     document.getElementById('inc-modal-body').innerHTML = html;
   } catch(e) {
-    document.getElementById('inc-modal-body').innerHTML = `<div class="alert alert-error">Erro: ${e.message}</div>`;
+    document.getElementById('inc-modal-body').innerHTML = `<div class="alert alert-error">Erro: ${escHtml(e.message)}</div>`;
   }
 }
 

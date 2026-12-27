@@ -203,7 +203,7 @@ if (($user['role'] ?? '') !== 'admin') {
           <td style="color:var(--text-muted)">${lastLogin}</td>
           <td style="color:var(--text-muted)">${createdAt}</td>
           <td style="white-space:nowrap">
-            <button type="button" class="btn btn-ghost btn-sm" onclick="viewAsUser(${u.id}, '${escHtml(u.name).replace(/'/g, "\\'")}')" title="Ver/editar como este usuário">
+            <button type="button" class="btn btn-ghost btn-sm" data-name="${escHtml(u.name)}" onclick="viewAsUser(${u.id}, this.dataset.name)" title="Ver/editar como este usuário">
               <i class="fa fa-eye"></i> Ver como
             </button>
           </td>

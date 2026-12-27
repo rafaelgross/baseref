@@ -97,7 +97,7 @@ async function loadChecklist() {
     }
   } catch(e) {
     document.getElementById('chk-container').innerHTML =
-      `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro: ${e.message}</div>`;
+      `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro: ${escHtml(e.message)}</div>`;
   }
 }
 

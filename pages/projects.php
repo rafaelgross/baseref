@@ -265,7 +265,7 @@ async function loadProjects() {
               <button class="btn btn-ghost btn-sm" onclick="editProject(${p.id})">
                 <i class="fa fa-pen"></i> Editar
               </button>
-              <button class="btn btn-ghost btn-sm text-danger" onclick="deleteProject(${p.id},'${escHtml(p.title)}')">
+              <button class="btn btn-ghost btn-sm text-danger" data-title="${escAttr(p.title)}" onclick="deleteProject(${p.id}, this.dataset.title)">
                 <i class="fa fa-trash"></i> Excluir
               </button>
             </div>
@@ -275,7 +275,7 @@ async function loadProjects() {
     html += '</div>';
     container.innerHTML = html;
   } catch(e) {
-    container.innerHTML = `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro ao carregar projetos: ${e.message}</div>`;
+    container.innerHTML = `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro ao carregar projetos: ${escHtml(e.message)}</div>`;
   }
 }
 

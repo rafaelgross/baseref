@@ -281,7 +281,7 @@ async function startImport(e) {
   } catch(err) {
     document.getElementById('import-result').style.display = 'block';
     document.getElementById('import-result').innerHTML =
-      `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro de conexão: ${err.message}</div>`;
+      `<div class="alert alert-error"><i class="fa fa-triangle-exclamation"></i> Erro de conexão: ${escHtml(err.message)}</div>`;
   } finally {
     btn.disabled = false;
     btn.innerHTML = '<i class="fa fa-play"></i> Iniciar Importação';
@@ -332,7 +332,7 @@ async function loadSources() {
             <i class="fa fa-download"></i>
           </button>
           <button class="btn btn-ghost btn-sm text-danger"
-                  onclick="deleteSourc(${s.id},'${escHtml(s.name)}')">
+                  data-name="${escAttr(s.name)}" onclick="deleteSourc(${s.id}, this.dataset.name)">
             <i class="fa fa-trash"></i>
           </button>
         </td>

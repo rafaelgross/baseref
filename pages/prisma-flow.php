@@ -448,7 +448,7 @@ async function loadFlow() {
     renderDiagram(flowData.prisma);
     renderDetails(flowData.prisma);
   } catch(e) {
-    document.getElementById('prisma-loading').innerHTML = `<div class="alert alert-error">Erro: ${e.message}</div>`;
+    document.getElementById('prisma-loading').innerHTML = `<div class="alert alert-error">Erro: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -686,7 +686,7 @@ function renderDiagram(d) {
       const reasons = r.exc.reasons || [];
       const clickable = reasons.length
         ? `onclick="openReasonsModal('${encodeURIComponent(JSON.stringify(
-              reasons.map(x => `${x.reason || getT().no_reason}: ${x.total}`)))}','${
+              reasons.map(x => `${x.reason || getT().no_reason}: ${x.total}`))).replace(/'/g, '%27')}','${
               String(r.exc.label).replace(/'/g, "\\'")}')" style="cursor:pointer"`
         : '';
       svg += pfDrawBox(G.excX, r.eY, G.excW, r.eLines, S.exc, S, clickable);

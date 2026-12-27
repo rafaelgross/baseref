@@ -906,7 +906,7 @@ async function loadTopCited() {
     BIB_RAW.top_cited  = BIB_RAW._top_cited;
     renderTopCited(BIB_RAW._top_cited);
   } catch(e) {
-    el.innerHTML = `<div class="alert alert-error">${bt('error')}: ${e.message}</div>`;
+    el.innerHTML = `<div class="alert alert-error">${bt('error')}: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -946,7 +946,7 @@ function renderTopCited(rows) {
     html += '</tbody></table>';
     el.innerHTML = html;
   } catch(e) {
-    el.innerHTML = `<div class="alert alert-error">${bt('error')}: ${e.message}</div>`;
+    el.innerHTML = `<div class="alert alert-error">${bt('error')}: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -964,7 +964,7 @@ async function loadCoauthorship() {
     BIB_RAW.coauthorship = d;
     renderCoauthorship(d);
   } catch(e) {
-    container.innerHTML = `<div class="alert alert-error">${bt('error')}: ${e.message}</div>`;
+    container.innerHTML = `<div class="alert alert-error">${bt('error')}: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -1003,7 +1003,7 @@ async function loadKeywordNetwork() {
     BIB_RAW.keyword_cooccurrence = d;
     renderKeywordNetwork(d);
   } catch(e) {
-    container.innerHTML = `<div class="alert alert-error">${bt('error')}: ${e.message}</div>`;
+    container.innerHTML = `<div class="alert alert-error">${bt('error')}: ${escHtml(e.message)}</div>`;
   }
 }
 
@@ -1189,7 +1189,7 @@ async function loadAdvanced() {
     })
     .catch(e => {
       const c = document.getElementById('chart-top_institutions');
-      if (c) c.insertAdjacentHTML('afterend', `<p style="color:#f87171;font-size:.78rem">Erro: ${e.message}</p>`);
+      if (c) c.insertAdjacentHTML('afterend', `<p style="color:#f87171;font-size:.78rem">Erro: ${escHtml(e.message)}</p>`);
     });
 
   // MCP vs SCP
@@ -1235,7 +1235,7 @@ function loadThematicEvolution() {
     })
     .catch(e => {
       document.getElementById('thematic-evolution-container').innerHTML =
-        `<p style="color:#f87171;padding:16px">${bt('error')}: ${e.message}</p>`;
+        `<p style="color:#f87171;padding:16px">${bt('error')}: ${escHtml(e.message)}</p>`;
     });
 }
 

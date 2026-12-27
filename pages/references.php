@@ -227,7 +227,7 @@ async function generateRefs() {
 
   } catch(e) {
     document.getElementById('refs-output').innerHTML =
-      `<div class="alert alert-error">Erro: ${e.message}</div>`;
+      `<div class="alert alert-error">Erro: ${escHtml(e.message)}</div>`;
   } finally {
     btn.disabled = false;
     btn.innerHTML = '<i class="fa fa-wand-magic-sparkles"></i> Gerar Referências';

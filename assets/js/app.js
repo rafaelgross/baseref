@@ -26,6 +26,12 @@ function escAttr(str) {
     .replace(/>/g, '&gt;');
 }
 
+/** Only http(s) links from imported records become links (blocks javascript: and similar). */
+function safeUrl(url) {
+  const u = String(url ?? '').trim();
+  return /^https?:\/\//i.test(u) ? u : '';
+}
+
 /* ─── Date Formatter ─────────────────────────────────────────── */
 function formatDate(dateStr) {
   if (!dateStr) return '—';
