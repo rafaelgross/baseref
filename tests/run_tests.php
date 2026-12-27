@@ -13,6 +13,7 @@
  * 5. Optional gtranslate widget is off by default (config/ui.php)
  * 6. Duplicate detection, title phase (lib/DuplicateDetector.php)
  * 7. LaTeX accents, BibTeX import and duplicate year option (lib/LatexText.php)
+ * 8. sql/install.sql has every column that the code writes with INSERT
  */
 
 $totalTests = 0;
@@ -305,6 +306,33 @@ $yearItems = [['id' => 1, 'year' => 2016, 'title' => normalizeTitle('Health educ
               ['id' => 2, 'year' => 2019, 'title' => normalizeTitle('Health education for diabetic patients.')]];
 assertEquals(0, count(findTitleDuplicatePairs($yearItems, 85)), 'Year rule skips titles more than 1 year apart');
 assertEquals(1, count(findTitleDuplicatePairs($yearItems, 85, [], $st, false)), 'Comparing without the year rule finds them');
+
+// =========================================================================
+// 8. sql/install.sql has every column that the code writes with INSERT
+// =========================================================================
+echo "\n8. Installation schema matches the code\n";
+$schema = [];
+preg_match_all('/CREATE TABLE IF NOT EXISTS (\w+) \((.*?)\n\) ENGINE/s', file_get_contents(__DIR__ . '/../sql/install.sql'), $m, PREG_SET_ORDER);
+foreach ($m as [, $table, $body]) {
+    preg_match_all('/^\s+([a-z]\w*)\s+[A-Z]/m', $body, $cols);
+    $schema[$table] = $cols[1];
+}
+$missing = [];
+$inserts = 0;
+foreach (['api', 'auth', 'config', 'lib', 'pages'] as $dir) {
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . "/../$dir", FilesystemIterator::SKIP_DOTS)) as $f) {
+        if ($f->getExtension() !== 'php') continue;
+        preg_match_all('/INSERT\s+(?:IGNORE\s+)?INTO\s+(\w+)\s*\(([\w\s,]+)\)/', file_get_contents($f->getPathname()), $m, PREG_SET_ORDER);
+        foreach ($m as [, $table, $cols]) {
+            $inserts++;
+            foreach (array_diff(array_map('trim', explode(',', $cols)), $schema[$table] ?? []) as $col) {
+                $missing["$table.$col"] = $f->getFilename();
+            }
+        }
+    }
+}
+assertCondition($inserts > 10, "INSERT statements found in the code ($inserts)");
+assertEquals([], $missing, "Every inserted column exists in sql/install.sql");
 
 echo "\n--------------------------------------------------\n";
 echo "Summary: $passedTests / $totalTests tests passed.\n";

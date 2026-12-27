@@ -6,6 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libcurl4-openssl-dev \
     libxml2-dev \
     libssl-dev \
+    libzip-dev \
     && docker-php-ext-install -j$(nproc) \
         pdo_mysql \
         mbstring \
@@ -13,6 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         xml \
         iconv \
         session \
+        zip \
     && a2enmod rewrite \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*

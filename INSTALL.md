@@ -20,11 +20,12 @@ This guide provides comprehensive, step-by-step instructions for deploying and c
 * `openssl` — Secure token generation and SSL validation.
 * `iconv` — Encoding normalization.
 * `session` — Secure user authentication state.
+* `zip` — Full review record export (ZIP package).
 
 Check your installed PHP version and modules with:
 ```bash
 php -v
-php -m | grep -Ei 'pdo_mysql|mbstring|curl|json|xml|openssl|iconv'
+php -m | grep -Ei 'pdo_mysql|mbstring|curl|json|xml|openssl|iconv|zip'
 ```
 
 ### 1.3 Recommended PHP `php.ini` Directives
@@ -91,7 +92,7 @@ docker compose up -d
      <Directory "C:/xampp/htdocs/baseref">
      ```
 5. Enable required extensions in `C:\xampp\php\php.ini`:
-   * Ensure `extension=curl`, `extension=mbstring`, `extension=openssl`, and `extension=pdo_mysql` are uncommented (no leading semicolon `;`).
+   * Ensure `extension=curl`, `extension=mbstring`, `extension=openssl`, `extension=pdo_mysql`, and `extension=zip` are uncommented (no leading semicolon `;`).
    * Set `upload_max_filesize = 64M` and `post_max_size = 80M`.
 6. Start **Apache** and **MySQL** in the XAMPP Control Panel.
 7. Access the app at `http://localhost/` (phpMyAdmin remains accessible at `http://localhost/phpmyadmin/`).
@@ -110,7 +111,7 @@ docker compose up -d
    ```bash
    sudo apt update
    sudo apt install -y apache2 mariadb-server php libapache2-mod-php \
-                       php-mysql php-mbstring php-curl php-xml php-json
+                       php-mysql php-mbstring php-curl php-xml php-zip php-json
    ```
 2. Deploy code to `/var/www/baseref`:
    ```bash
@@ -146,7 +147,7 @@ docker compose up -d
 1. Install Nginx, MariaDB, and PHP-FPM:
    ```bash
    sudo apt update
-   sudo apt install -y nginx mariadb-server php-fpm php-mysql php-mbstring php-curl php-xml
+   sudo apt install -y nginx mariadb-server php-fpm php-mysql php-mbstring php-curl php-xml php-zip
    ```
 2. Create `/etc/nginx/sites-available/baseref`:
    ```nginx
@@ -330,6 +331,6 @@ Do not enable it if the records, notes or project data must not leave your insti
 ### 8.4 Missing PHP Extensions
 * If you see blank screens or PDO exceptions:
   ```bash
-  sudo apt install php-mysql php-mbstring php-curl php-xml
+  sudo apt install php-mysql php-mbstring php-curl php-xml php-zip
   sudo systemctl restart apache2 # or php-fpm
   ```

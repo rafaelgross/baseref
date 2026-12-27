@@ -145,72 +145,59 @@ CREATE TABLE IF NOT EXISTS articles (
     open_access BOOLEAN DEFAULT FALSE,
 
     -- Screening status in workflow
-    status ENUM('imported', 'duplicate', 'screened', 'eligible', 'included', 'excluded') DEFAULT 'imported',
+    status ENUM('identified', 'screened', 'eligible', 'included', 'excluded') DEFAULT 'identified',
     is_duplicate BOOLEAN DEFAULT FALSE,
-    duplicate_of_id INT,
+    duplicate_of INT NULL COMMENT 'ID of the canonical record',
 
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    imported_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    raw_bibtex LONGTEXT COMMENT 'Original entry of the imported file',
 
     FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
     FOREIGN KEY (source_id) REFERENCES search_sources(id) ON DELETE SET NULL,
-    FOREIGN KEY (duplicate_of_id) REFERENCES articles(id) ON DELETE SET NULL,
+    FOREIGN KEY (duplicate_of) REFERENCES articles(id) ON DELETE SET NULL,
     INDEX idx_project_status (project_id, status),
     INDEX idx_doi (doi(100)),
     INDEX idx_year (year),
-    FULLTEXT INDEX ft_title_abstract (title, abstract)
+    INDEX idx_source_type (source_type),
+    INDEX idx_is_duplicate (is_duplicate)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -------------------------------------------------------------
 -- 8. Article <-> Author relationship
 -- -------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS article_authors (
+    id INT AUTO_INCREMENT PRIMARY KEY,
     article_id INT NOT NULL,
     author_id INT NOT NULL,
-    author_order INT NOT NULL DEFAULT 1,
-    is_corresponding BOOLEAN DEFAULT FALSE,
-    PRIMARY KEY (article_id, author_id),
+    position INT DEFAULT 1 COMMENT 'Order of the author in the record',
+    UNIQUE KEY uk_article_author (article_id, author_id),
     FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
     FOREIGN KEY (author_id) REFERENCES authors(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -------------------------------------------------------------
--- 9. Keywords and article-keyword association
+-- 9. Article keywords
 -- -------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS keywords (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    keyword VARCHAR(255) NOT NULL,
-    keyword_type ENUM('author', 'index', 'mesh', 'plus') DEFAULT 'author',
-    UNIQUE KEY uk_keyword_type (keyword, keyword_type)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS article_keywords (
-    article_id INT NOT NULL,
-    keyword_id INT NOT NULL,
-    PRIMARY KEY (article_id, keyword_id),
-    FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
-    FOREIGN KEY (keyword_id) REFERENCES keywords(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- -------------------------------------------------------------
--- 10. Affiliations and article-affiliation association
--- -------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS affiliations (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    institution VARCHAR(500) NOT NULL,
-    country VARCHAR(100),
-    city VARCHAR(100),
-    country_iso CHAR(2),
-    INDEX idx_institution (institution(255)),
-    INDEX idx_country (country)
+    article_id INT NOT NULL,
+    keyword VARCHAR(500) NOT NULL,
+    keyword_type ENUM('author', 'indexed', 'plus') DEFAULT 'author' COMMENT 'author, indexed (MeSH/Emtree) or plus (WoS Keywords Plus)',
+    INDEX idx_keyword (keyword(191)),
+    INDEX idx_type (keyword_type),
+    FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- -------------------------------------------------------------
+-- 10. Article affiliations
+-- -------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS article_affiliations (
+    id INT AUTO_INCREMENT PRIMARY KEY,
     article_id INT NOT NULL,
-    affiliation_id INT NOT NULL,
-    PRIMARY KEY (article_id, affiliation_id),
-    FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
-    FOREIGN KEY (affiliation_id) REFERENCES affiliations(id) ON DELETE CASCADE
+    institution TEXT,
+    country VARCHAR(150),
+    INDEX idx_country (country(100)),
+    FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -------------------------------------------------------------
@@ -221,14 +208,15 @@ CREATE TABLE IF NOT EXISTS duplicates (
     project_id INT NOT NULL,
     article_id_1 INT NOT NULL,
     article_id_2 INT NOT NULL,
-    similarity_score DECIMAL(5, 4) COMMENT '0.0000 to 1.0000',
-    match_method ENUM('exact_doi', 'normalized_title', 'levenshtein', 'title_year') NOT NULL,
+    match_score DECIMAL(5, 2) COMMENT 'Similarity, 0 to 100',
+    match_type ENUM('doi', 'title', 'combined') DEFAULT 'combined',
     status ENUM('pending', 'confirmed', 'rejected') DEFAULT 'pending',
-    resolved_at TIMESTAMP NULL,
+    canonical_id INT NULL COMMENT 'Record to keep (the other one becomes the duplicate)',
+    reviewed_at TIMESTAMP NULL,
     FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE,
     FOREIGN KEY (article_id_1) REFERENCES articles(id) ON DELETE CASCADE,
     FOREIGN KEY (article_id_2) REFERENCES articles(id) ON DELETE CASCADE,
-    UNIQUE KEY uk_articles_dup (article_id_1, article_id_2)
+    UNIQUE KEY uk_pair (article_id_1, article_id_2)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -------------------------------------------------------------
@@ -243,6 +231,7 @@ CREATE TABLE IF NOT EXISTS exclusion_reasons (
     is_default BOOLEAN DEFAULT FALSE,
     sort_order INT DEFAULT 0,
     not_retrieved TINYINT(1) NULL DEFAULT NULL COMMENT 'PRISMA 2020: 1 = count as Reports not retrieved; NULL = auto-detect by text',
+    UNIQUE KEY uq_project_phase_reason (project_id, phase, reason(200)),
     FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -435,4 +424,4 @@ CREATE TABLE IF NOT EXISTS screening_decision_history (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_article (article_id),
   KEY idx_reviewer (reviewer_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

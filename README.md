@@ -49,7 +49,7 @@ The application will be available at **`http://localhost:8080/`**. The database 
 
 ### Quick Manual Setup
 
-1. **Requirements**: PHP >= 8.0 (`pdo_mysql`, `mbstring`, `curl`, `json`, `xml`, `openssl`), MySQL >= 8.0 or MariaDB >= 10.4, Apache or Nginx.
+1. **Requirements**: PHP >= 8.0 (`pdo_mysql`, `mbstring`, `curl`, `json`, `xml`, `openssl`, `zip`), MySQL >= 8.0 or MariaDB >= 10.4, Apache or Nginx.
 2. **Clone the repository**:
    ```bash
    git clone https://github.com/rafaelgross/baseref.git
