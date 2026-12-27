@@ -125,7 +125,16 @@ class RisParser
         $docType = self::TYPE_MAP[$tyRaw] ?? 'Journal Article';
 
         // Journal
-        $journal = $this->firstOf($tags, ['JO', 'JF', 'JA', 'J2', 'T2', 'BT', 'SE']);
+        $journal = $this->firstOf($tags, ['JO', 'JF', 'JA', 'J2', 'T2', 'BT', 'SE', 'C3']);
+
+        // Issue number. CP is ambiguous: some reference managers store the issue there, but Web of Science
+        // stores the conference name. It only counts as an issue when it looks like one ("3", "3-4").
+        $issue = $this->firstOf($tags, ['IS', 'IP']);
+        $cp    = $this->firstOf($tags, ['CP']);
+        if ($cp !== null) {
+            if (preg_match('/^\d{1,4}(\s*[-\/–]\s*\d{1,4})?$/u', $cp)) $issue ??= $cp;
+            else $journal ??= $cp;
+        }
 
         // Year — RIS uses PY or Y1 (format YYYY or YYYY/MM/DD/)
         $yearRaw = $this->firstOf($tags, ['PY', 'Y1', 'DA', 'Y2']);
@@ -223,7 +232,7 @@ class RisParser
             'language'        => $lang,
             'journal'         => $journal,
             'volume'          => $this->firstOf($tags, ['VL', 'VO']),
-            'issue'           => $this->firstOf($tags, ['IS', 'IP', 'CP']),
+            'issue'           => $issue,
             'pages'           => $pages ?: null,
             'article_number'  => $articleNumber,
             'issn'            => $issn,

@@ -148,6 +148,15 @@ case 'POST':
         ], 422);
     }
 
+    // A single value longer than its column made the database refuse the whole file. Text is cut at the limit;
+    // identifiers are dropped instead, because a shortened DOI would point somewhere else.
+    $adjusted = 0;
+    $cut = function ($v, int $max, bool $isId = false) use (&$adjusted) {
+        if ($v === null || mb_strlen((string) $v) <= $max) return $v;
+        $adjusted++;
+        return $isId ? null : mb_substr((string) $v, 0, $max);
+    };
+
     // Create the source record
     $pdo->beginTransaction();
     try {
@@ -157,9 +166,9 @@ case 'POST':
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         ");
         $stmtSrc->execute([
-            $projectId, $sourceName, $sourceType,
+            $projectId, $cut($sourceName, 100), $sourceType,
             $searchStr ?: null, $searchFilt ?: null, $searchDate,
-            $file['name'], 0
+            $cut($file['name'], 255), 0
         ]);
         $sourceId = (int) $pdo->lastInsertId();
 
@@ -203,26 +212,26 @@ case 'POST':
             $stmtArt->execute([
                 $projectId, $sourceId,
                 $entry['source_type'] ?? $sourceType,
-                $entry['source_key']  ?? null,
+                $cut($entry['source_key']  ?? null, 255),
                 $entry['title'],
                 $entry['abstract']       ?? null,
                 intOrNull($entry['year'] ?? null),
-                $entry['document_type']  ?? null,
-                $entry['language']       ?? 'English',
-                $entry['journal']        ?? null,
-                $entry['volume']         ?? null,
-                $entry['issue']          ?? null,
-                $entry['pages']          ?? null,
-                $entry['article_number'] ?? null,
-                $entry['issn']           ?? null,
-                $entry['eissn']          ?? null,
-                $entry['isbn']           ?? null,
-                $entry['doi']            ?? null,
+                $cut($entry['document_type']  ?? null, 100),
+                $cut($entry['language']       ?? 'English', 20),
+                $cut($entry['journal']        ?? null, 500),
+                $cut($entry['volume']         ?? null, 50),
+                $cut($entry['issue']          ?? null, 50),
+                $cut($entry['pages']          ?? null, 100),
+                $cut($entry['article_number'] ?? null, 100),
+                $cut($entry['issn']           ?? null, 30, true),
+                $cut($entry['eissn']          ?? null, 30, true),
+                $cut($entry['isbn']           ?? null, 200, true),
+                $cut($entry['doi']            ?? null, 255, true),
                 $entry['url']            ?? null,
-                $entry['eid']            ?? null,
-                $entry['wos_id']         ?? null,
-                $entry['pubmed_id']      ?? null,
-                $entry['publisher']      ?? null,
+                $cut($entry['eid']            ?? null, 150, true),
+                $cut($entry['wos_id']         ?? null, 150, true),
+                $cut($entry['pubmed_id']      ?? null, 50, true),
+                $cut($entry['publisher']      ?? null, 500),
                 intOrNull($entry['cited_by']  ?? null) ?? 0,
                 intOrNull($entry['open_access'] ?? null) ?? 0,
                 $entry['raw_bibtex']     ?? null,
@@ -251,20 +260,20 @@ case 'POST':
 
             // Author keywords
             foreach (($entry['keywords_author'] ?? []) as $kw) {
-                if (!empty($kw)) $stmtKw->execute([$articleId, $kw, 'author']);
+                if (!empty($kw)) $stmtKw->execute([$articleId, $cut($kw, 500), 'author']);
             }
             // Keywords-Plus (WoS)
             foreach (($entry['keywords_plus'] ?? []) as $kw) {
-                if (!empty($kw)) $stmtKw->execute([$articleId, $kw, 'plus']);
+                if (!empty($kw)) $stmtKw->execute([$articleId, $cut($kw, 500), 'plus']);
             }
             // Indexed keywords (Scopus Index Keywords / MeSH)
             foreach (($entry['keywords_indexed'] ?? []) as $kw) {
-                if (!empty($kw)) $stmtKw->execute([$articleId, $kw, 'indexed']);
+                if (!empty($kw)) $stmtKw->execute([$articleId, $cut($kw, 500), 'indexed']);
             }
 
             // Affiliations
             foreach (($entry['affiliations'] ?? []) as $aff) {
-                $stmtAff->execute([$articleId, $aff['institution'] ?? '', $aff['country'] ?? '']);
+                $stmtAff->execute([$articleId, $aff['institution'] ?? '', $cut($aff['country'] ?? '', 150)]);
             }
         }
 
@@ -278,6 +287,7 @@ case 'POST':
             'message'         => "Importação concluída",
             'source_id'       => $sourceId,
             'total_parsed'    => count($entries),
+            'total_adjusted'  => $adjusted,
             'total_imported'  => $importedCount,
             'total_errors'    => count($errors),
             'errors'          => $errors,

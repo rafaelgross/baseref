@@ -334,6 +334,16 @@ foreach (['api', 'auth', 'config', 'lib', 'pages'] as $dir) {
 assertCondition($inserts > 10, "INSERT statements found in the code ($inserts)");
 assertEquals([], $missing, "Every inserted column exists in sql/install.sql");
 
+echo "\n--- RIS import: issue number and conference name ---\n";
+require_once __DIR__ . '/../lib/RisParser.php';
+$ris = fn(string $extra) => (new RisParser())->parse("TY  - CPAPER\nTI  - A title\nPY  - 2024\n{$extra}ER  - \n", 'wos')['entries'][0];
+$e = $ris("CP  - 12th International Conference on Circular Economy\n");
+assertEquals([null, '12th International Conference on Circular Economy'], [$e['issue'], $e['journal']], 'CP with a conference name is not stored as the issue number');
+$e = $ris("JO  - A Journal\nCP  - 3-4\n");
+assertEquals(['3-4', 'A Journal'], [$e['issue'], $e['journal']], 'CP with a number is still the issue');
+$e = $ris("C3  - Proceedings of a Conference\nIS  - 2\n");
+assertEquals(['2', 'Proceedings of a Conference'], [$e['issue'], $e['journal']], 'C3 gives the proceedings title');
+
 echo "\n--------------------------------------------------\n";
 echo "Summary: $passedTests / $totalTests tests passed.\n";
 

@@ -142,6 +142,9 @@ de referências bibliográficas. Version 1.0.0 [software]. Zenodo, 2026.
 DOI: 10.5281/zenodo.21119457. Available at: https://baseref.com.br/
 ```
 
+The DOI above is version 1.0.0, archived on Zenodo; [10.5281/zenodo.21119456](https://doi.org/10.5281/zenodo.21119456) always leads to the latest archived version.
+The **Cite this repository** button on GitHub gives the reference in APA and BibTeX (see [CITATION.cff](CITATION.cff)). Changes in each version: [CHANGELOG.md](CHANGELOG.md).
+
 Source code: https://github.com/rafaelgross/baseref
 
 ---

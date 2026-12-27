@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use BaseRef in your research, please cite it as below."
+type: software
+title: "BaseRef: an open-source web platform for conducting and reporting systematic literature reviews under PRISMA 2020"
+version: 1.1.1
+date-released: 2026-12-27
+doi: 10.5281/zenodo.21119456
+url: "https://baseref.com.br/"
+repository-code: "https://github.com/rafaelgross/baseref"
+license: MIT
+authors:
+  - family-names: Gross
+    given-names: Rafael
+    orcid: "https://orcid.org/0009-0005-0669-0211"
+    affiliation: Universidade Paulista
+  - family-names: Gonçalves
+    given-names: Rodrigo Franco
+    orcid: "https://orcid.org/0000-0003-2206-3136"
+    affiliation: Universidade Paulista
+keywords:
+  - systematic review
+  - PRISMA 2020
+  - deduplication
+  - bibliometrics
