@@ -37,6 +37,13 @@ define('GOOGLE_USER_URL',  'https://www.googleapis.com/oauth2/v3/userinfo');
 // Duração da sessão: 8 horas (ou valor definido por variável de ambiente em segundos)
 define('SESSION_LIFETIME', getenv('SESSION_LIFETIME') ? (int) getenv('SESSION_LIFETIME') : (8 * 3600));
 
+// ─── Did the request arrive over HTTPS (directly or through a proxy)? ─────────
+function requestIsHttps(): bool
+{
+    return (!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off')
+        || strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+}
+
 // ─── Inicializa sessão segura ──────────────────────────────────────────────────
 function startSecureSession(): void
 {
@@ -44,7 +51,7 @@ function startSecureSession(): void
         session_set_cookie_params([
             'lifetime' => SESSION_LIFETIME,
             'path'     => '/',
-            'secure'   => false, // set to true when the site is served over HTTPS (production)
+            'secure'   => requestIsHttps(), // on automatically when the site is served over HTTPS
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
