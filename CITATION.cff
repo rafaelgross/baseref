@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use BaseRef in your research, please cite it as below."
+message: "If you use BaseRef in your research, please cite the article below."
 type: software
 title: "BaseRef: an open-source web platform for conducting and reporting systematic literature reviews under PRISMA 2020"
 version: 1.1.1
@@ -22,3 +22,22 @@ keywords:
   - PRISMA 2020
   - deduplication
   - bibliometrics
+preferred-citation:
+  type: article
+  title: "BaseRef: an open-source web platform for conducting and reporting systematic literature reviews under PRISMA 2020"
+  authors:
+    - family-names: Gross
+      given-names: Rafael
+      orcid: "https://orcid.org/0009-0005-0669-0211"
+    - family-names: Andrlić
+      given-names: Berislav
+    - family-names: Gonçalves
+      given-names: Rodrigo Franco
+      orcid: "https://orcid.org/0000-0003-2206-3136"
+  journal: SoftwareX
+  volume: 37
+  start: 103375
+  year: 2027
+  month: 2
+  issn: 2352-7110
+  doi: 10.1016/j.softx.2026.103375

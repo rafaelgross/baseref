@@ -2,6 +2,11 @@
 
 All notable changes to BaseRef. Versions follow [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Citation texts point to the article published in SoftwareX: [10.1016/j.softx.2026.103375](https://doi.org/10.1016/j.softx.2026.103375).
+
 ## [1.1.1] - 2026-12-27
 
 Corrections after 1.1.0. Upgrading is recommended: this version closes access-control and script-injection flaws.

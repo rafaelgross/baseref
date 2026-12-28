@@ -520,7 +520,7 @@ footer{border-top:1px solid var(--border);background:var(--bg-soft);padding:54px
     </div>
     <div class="cite">
       <strong data-i18n="cite_label">Como citar:</strong>
-      <code> GROSS, Rafael; GONÇALVES, Rodrigo Franco. BaseRef: plataforma de apoio à pesquisa e gestão de referências bibliográficas. Versão 1.0.0 [software]. Zenodo, 2026. DOI: <a href="<?php echo htmlspecialchars($doiSoftware); ?>" target="_blank" rel="noopener" style="color:var(--brand)">10.5281/zenodo.21119457</a>. Disponível em: &lt;https://baseref.com.br/&gt;. Acesso em: <span id="citeDate"></span>.</code>
+      <code> GROSS, Rafael; ANDRLIĆ, Berislav; GONÇALVES, Rodrigo Franco. BaseRef: an open-source web platform for conducting and reporting systematic literature reviews under PRISMA 2020. SoftwareX, v. 37, art. 103375, 2027. DOI: <a href="https://doi.org/10.1016/j.softx.2026.103375" target="_blank" rel="noopener" style="color:var(--brand)">10.1016/j.softx.2026.103375</a>.</code>
     </div>
     <div class="foot-bottom">
       <span>© <span id="year"></span> BaseRef · <span data-i18n="foot_rights">Distribuído sob licença MIT</span></span>

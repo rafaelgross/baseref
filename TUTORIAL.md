@@ -522,7 +522,7 @@ Questions about the platform, about systematic reviews, or about the PRISMA 2020
 
 ### How to cite BaseRef
 
-> GROSS, Rafael; GONÇALVES, Rodrigo Franco. **BaseRef**: a platform supporting research and bibliographic reference management. Version 1.0.0 [software]. Zenodo, 2026. DOI: 10.5281/zenodo.21119457. Available at: <https://baseref.com.br/>.
+> GROSS, Rafael; ANDRLIĆ, Berislav; GONÇALVES, Rodrigo Franco. BaseRef: an open-source web platform for conducting and reporting systematic literature reviews under PRISMA 2020. **SoftwareX**, v. 37, art. 103375, 2027. DOI: https://doi.org/10.1016/j.softx.2026.103375.
 
 ### Protocol reference
 

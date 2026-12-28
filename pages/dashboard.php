@@ -19,12 +19,10 @@ require_once __DIR__ . '/../lib/PrismaReasons.php';
 $stats = ['total_articles' => 0, 'total_duplicates' => 0, 'pending' => 0, 'screened' => 0,
           'sought' => 0, 'not_retrieved' => 0, 'elig_assessed' => 0, 'included' => 0, 'excluded' => 0];
 
-$citationYear = date('Y');
 $citationUrl = 'https://baseref.com.br/';
-$citationAccessDate = date('d/m/Y');
 $citationDoi = 'https://doi.org/10.5281/zenodo.21119457'; // codigo v1.0.0 arquivado no Zenodo
-$citationAbnt = 'GROSS, Rafael; GONCALVES, Rodrigo Franco. BaseRef: plataforma de apoio a pesquisa e gestao de referencias bibliograficas. Versao 1.0.0 [software]. Zenodo, ' . $citationYear . '. DOI: ' . $citationDoi . '. Disponivel em: <' . $citationUrl . '>. Acesso em: ' . $citationAccessDate . '.';
-$citationApa = 'Gross, R., & Goncalves, R. F. (' . $citationYear . '). BaseRef (Version 1.0.0) [Computer software]. Zenodo. ' . $citationDoi;
+$citationAbnt = 'GROSS, Rafael; ANDRLIĆ, Berislav; GONÇALVES, Rodrigo Franco. BaseRef: an open-source web platform for conducting and reporting systematic literature reviews under PRISMA 2020. SoftwareX, v. 37, art. 103375, 2027. DOI: https://doi.org/10.1016/j.softx.2026.103375.';
+$citationApa = 'Gross, R., Andrlić, B., & Gonçalves, R. F. (2027). BaseRef: an open-source web platform for conducting and reporting systematic literature reviews under PRISMA 2020. SoftwareX, 37, Article 103375. https://doi.org/10.1016/j.softx.2026.103375';
 $dashboardPageContext = $projectId ? 'dashboard-project' : 'dashboard-home';
 // Donation (PIX) settings come from config/donation.local.php (not versioned — see
 // config/donation.example.php). Without a key, the donation buttons are hidden.
@@ -84,7 +82,7 @@ if ($hasProject) {
     </div>
     <div class="modal-body">
       <p style="font-size:.84rem;color:var(--text-muted);line-height:1.7;margin:0 0 16px">
-        BaseRef e um software livre desenvolvido por Rafael Gross e Rodrigo Franco Goncalves. Abaixo estao sugestoes de citacao em ABNT e APA para uso em artigos, TCCs, dissertacoes e teses.
+        O BaseRef está descrito em um artigo de acesso aberto publicado na revista SoftwareX. Se ele ajudou na sua pesquisa, cite e divulgue o artigo: <a href="https://doi.org/10.1016/j.softx.2026.103375" target="_blank" rel="noopener" style="color:var(--primary)">https://doi.org/10.1016/j.softx.2026.103375</a>
       </p>
       <div style="display:grid;gap:16px">
         <div style="border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--bg-card2)">

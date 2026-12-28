@@ -134,15 +134,23 @@ MIT © 2024 — See [LICENSE](LICENSE)
 
 ## Citation
 
-If you use BaseRef in your research, please cite:
+BaseRef is free and open to everyone. If it helped your research, please cite and share the article:
 
-```
-GROSS, Rafael; GONÇALVES, Rodrigo Franco. BaseRef: plataforma de apoio à pesquisa e gestão
-de referências bibliográficas. Version 1.0.0 [software]. Zenodo, 2026.
-DOI: 10.5281/zenodo.21119457. Available at: https://baseref.com.br/
+> Gross, R., Andrlić, B., & Gonçalves, R. F. (2027). BaseRef: an open-source web platform for conducting and reporting systematic literature reviews under PRISMA 2020. SoftwareX, 37, Article 103375. https://doi.org/10.1016/j.softx.2026.103375
+
+```bibtex
+@article{gross2027baseref,
+  author  = {Gross, Rafael and Andrlić, Berislav and Gonçalves, Rodrigo Franco},
+  title   = {{BaseRef: an open-source web platform for conducting and reporting systematic literature reviews under PRISMA 2020}},
+  journal = {SoftwareX},
+  volume  = {37},
+  pages   = {103375},
+  year    = {2027},
+  doi     = {10.1016/j.softx.2026.103375}
+}
 ```
 
-The DOI above is version 1.0.0, archived on Zenodo; [10.5281/zenodo.21119456](https://doi.org/10.5281/zenodo.21119456) always leads to the latest archived version.
+To cite the source code itself, version 1.0.0 is archived on Zenodo ([10.5281/zenodo.21119457](https://doi.org/10.5281/zenodo.21119457)); [10.5281/zenodo.21119456](https://doi.org/10.5281/zenodo.21119456) always leads to the latest archived version.
 The **Cite this repository** button on GitHub gives the reference in APA and BibTeX (see [CITATION.cff](CITATION.cff)). Changes in each version: [CHANGELOG.md](CHANGELOG.md).
 
 Source code: https://github.com/rafaelgross/baseref
